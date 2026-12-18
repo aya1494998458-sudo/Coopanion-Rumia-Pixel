@@ -106,6 +106,15 @@ test('named messages and discussions reach the matching companion, and unknown n
     assert.equal(f.frames.at(-1).answer, '好呀。');
   }
 });
+test('an unnamed request goes to the only online companion even with offline profiles', () => {
+  const { engine, settings, frames } = fixture();
+  settings.peers.push({ id: 'offline', name: '离线同伴' });
+  engine.peers.get('b').state.canAnswerQuestion = true;
+  engine.ask('a', { id: 'online-only', question: '一起喝茶吗？' });
+  engine.tick();
+  assert.equal(engine.question.target, 'b');
+  assert.equal(frames.at(-1).t, 'prompt');
+});
 test('a selected pair can move and chat while a third pet stays online', () => {
   const f = fixture(), e = f.engine;
   f.settings.peers.push({ id: 'c', name: '琪露诺' });

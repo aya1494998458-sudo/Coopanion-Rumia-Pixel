@@ -133,7 +133,9 @@ export class SocialEngine {
     const candidates = this.settings.peers.filter(p => p.id !== source);
     const name = typeof recipient === 'string' ? normalizedName(recipient) : '';
     const matches = name ? candidates.filter(p => [p.id, p.name, this.name(p.id), ...(p.aliases ?? [])]
-      .some(alias => typeof alias === 'string' && normalizedName(alias) === name)) : candidates;
+      .some(alias => typeof alias === 'string' && normalizedName(alias) === name))
+      : candidates.filter(p => pair.some(online => online.id === p.id));
+    if (!name && !matches.length) return fail('没有其他在线且可见的同伴');
     if (matches.length !== 1) return fail(matches.length ? `请指定一位同伴：${matches.map(p => this.name(p.id)).join('、')}` : '找不到指定的同伴');
     const target = pair.find(p => p.id === matches[0].id && p.state.canAnswerQuestion);
     if (!pair.some(p => p.id === source) || !target) return fail('同伴未在线、不可见，或还没有加载转问功能');

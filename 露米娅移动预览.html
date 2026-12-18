@@ -21,6 +21,7 @@ async function start(next){
  const fresh=await createRumia(null,{host,asset:p=>p,loadImage:p=>images[p]});
  body?.dispose();body=fresh;body.set({roam:'off'});mode=next;right=true;delay=.25;
  body.place(mode==='fly'?root.clientWidth/2:root.clientWidth*.29,1);
+ body.step(1/60);
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
 }
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>start(b.dataset.mode);
