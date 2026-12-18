@@ -1143,14 +1143,9 @@ export function createPet(els, opts) {
       if (pet.expr && T < pet.exprUntil) return pet.expr;
       if (pet.listening) return 'listening';
       if (pet.thinking) return 'thinking';
-      // Being pulled at, she wears the face she pulls when she has been running: out of breath and
-      // straining. It reads as effort, where a hard-set face read as her being annoyed instead.
-      if ((pet.climbStrain ?? 0) > .25) return 'run';
-      // 往上爬的时候一脸使劲：就是她跑步时那张流着汗的脸（run）。原来给的是 determined，
-      // 太"平静"了，爬窗户这件事在她身上该是费力的。
-      // 往下滑是高兴的（他要求的：下滑不该流着汗）；往上爬仍是使劲那张脸。
-      if (m === 'climb') return pet.climbDir === 1 ? 'happy' : 'run';
-      return 'happy';
+      // Keep both eyes open unless an expression was requested.
+      if ((pet.climbStrain ?? 0) > .25) return 'scared';
+      return 'neutral';
     }
     if (m === 'dizzy') return pet.modeT < 2.4 ? 'dizzy' : 'squeeze';
     if (m === 'wake') return pet.startle ? 'surprised' : 'waking';

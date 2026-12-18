@@ -5,6 +5,14 @@ const tau = Math.PI * 2;
 const effects = new Set(['nightfall', 'fireflies', 'moonring']);
 const mobile = new Set(['walk', 'run', 'dance', 'air', 'swimming', 'flying', 'climb', 'mantle']);
 
+// Center and chin height on each original portrait.
+const headAnchors = {
+  neutral: [144, 129], happy: [147, 121], wink: [138, 134], curious: [111, 135],
+  scared: [145, 135], confused: [146, 128], excited: [140, 135], thinking: [139, 126],
+  shy: [138, 130], sad: [145, 137], sleepy: [141, 127], determined: [138, 130],
+  smug: [140, 123], surprised: [147, 131], angry: [142, 134], love: [139, 129],
+};
+
 export function createPixelRig(doc, images) {
   const layer = doc.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
   for (const [name, n] of Object.entries({ x: -32, y: -32, width: 320, height: 320 })) layer.setAttribute(name, n);
@@ -74,27 +82,37 @@ export function createPixelRig(doc, images) {
     const slip = Math.min(1, (f.strain || 0) * 3);
     leg(-1, 125 - slip * 19, 252 - push * 10, -.45, 198);
     leg(1, 149 - slip * 13, 243 - push * 15, -.62, 196);
+    // Only the torso leans toward the frame. Keep the head at its original aspect ratio.
     ctx.save();
     ctx.translate(115 - slip * 8, 206 - 3 * push);
-    ctx.transform(.86, 0, -.15, .96, 0, 0);
-    const head = f.strain > .16 ? 'scared' : f.face === 'happy' ? 'wink' : key;
-    ctx.drawImage(images.scared, 95, 124, 95, 44, -49, -96, 95, 44);
-    ctx.drawImage(images.scared, 0, 168, 288, 60, -144, -52, 288, 60);
-    const offset = head === 'curious' ? 29 : head === 'wink' ? 6 : 0;
-    const high = head === 'curious' || head === 'wink' || head === 'neutral';
+    ctx.transform(.86, 0, -.105, .96, 0, 0);
+    ctx.drawImage(images.neutral, 116, 129, 56, 42, -28, -91, 56, 42);
+    ctx.drawImage(images.neutral, 0, 171, 288, 57, -144, -49, 288, 57);
+    ctx.restore();
+
+    const smiling = key === 'happy' && f.strain <= .16;
+    const head = f.strain > .16 ? 'scared' : smiling ? 'neutral' : key;
+    const [center, chin] = headAnchors[head] ?? [144, 129];
     ctx.save();
-    ctx.translate(offset, high ? -9 : 0);
+    ctx.translate(Math.round(125 - slip * 7) - center, Math.round(121 - push * 3) - chin);
+    // Round off the hair tips without picking up hands beside the cheeks.
     ctx.beginPath();
-    ctx.moveTo(-144, -220);
-    ctx.lineTo(144, -220);
-    ctx.lineTo(144, -118);
-    ctx.lineTo(71 - offset, -102);
-    ctx.quadraticCurveTo(-offset, high ? -64 : -77, -71 - offset, -102);
-    ctx.lineTo(-144, -118);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(288, 0);
+    ctx.lineTo(288, chin - 26);
+    ctx.lineTo(center + 70, chin - 26);
+    ctx.lineTo(center + 57, chin - 8);
+    ctx.lineTo(center + 31, chin - 5);
+    ctx.lineTo(center + 17, chin);
+    ctx.lineTo(center - 17, chin);
+    ctx.lineTo(center - 33, chin - 5);
+    ctx.lineTo(center - (head === 'wink' ? 38 : 54), chin - 9);
+    ctx.lineTo(center - (head === 'wink' ? 48 : 68), chin - 26);
+    ctx.lineTo(0, chin - 26);
     ctx.closePath();
     ctx.clip();
-    ctx.drawImage(images[head], -144, -220);
-    ctx.restore();
+    ctx.drawImage(images[head], 0, 0, 288, chin, 0, 0, 288, chin);
+    if (head === 'neutral') face(smiling ? 3 : Math.round(f.blink * 3), Math.round(f.talk * 2), Math.round(f.look[0] * .5));
     ctx.restore();
     for (const [x, y, end] of [[134, 150, 159], [112, 140, 141 - 22 * reach]]) {
       limb(x, y, 149, end, 16, '#efeafa');

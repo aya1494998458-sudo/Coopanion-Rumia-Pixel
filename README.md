@@ -7,7 +7,7 @@
   <img src="rumia-pixel/sprites/wink.png" width="148" alt="俏皮眨眼">
 </p>
 
-**[下载露米娅装扮 1.1.1](https://raw.githubusercontent.com/aya1494998458-sudo/Coopanion-Rumia-Pixel/main/rumia-pixel-1.1.1.zip)** · [移动预览](露米娅移动预览.html) · [人格卡](rumia-pixel/persona/CONSTITUTION.rumia.md)
+**[下载露米娅装扮 1.1.2](https://raw.githubusercontent.com/aya1494998458-sudo/Coopanion-Rumia-Pixel/main/rumia-pixel-1.1.2.zip)** · [移动预览](露米娅移动预览.html) · [人格卡](rumia-pixel/persona/CONSTITUTION.rumia.md)
 
 露米娅会在桌面上迈着小碎步散步，赶路时张开双臂贴地滑翔。她还能爬上窗口，藏进黑暗里探头，捉住萤火虫再放飞，或者趁你不注意偷吃一块草莓蛋糕。
 
