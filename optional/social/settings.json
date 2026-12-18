@@ -1,0 +1,62 @@
+{
+  "enabled": true,
+  "autoChat": false,
+  "reactToTouch": true,
+  "maxTurns": 4,
+  "intervalSeconds": 300,
+  "port": 17890,
+  "peers": [
+    {
+      "id": "koishi",
+      "name": "古明地恋",
+      "aliases": [
+        "恋恋",
+        "こいし",
+        "Koishi Komeiji"
+      ],
+      "petPort": 7797,
+      "voiceStatus": "../yukkuri/status.json"
+    },
+    {
+      "id": "remilia",
+      "name": "蕾米莉亚",
+      "aliases": [
+        "蕾米",
+        "蕾米莉亚·斯卡蕾特",
+        "レミリア",
+        "Remilia Scarlet"
+      ],
+      "petPort": 7798,
+      "voiceStatus": "../instances/remilia/yukkuri/status.json"
+    },
+    {
+      "id": "cirno",
+      "name": "琪露诺",
+      "aliases": [
+        "琪露諾",
+        "⑨",
+        "9",
+        "笨蛋",
+        "baka",
+        "Cirno",
+        "チルノ"
+      ],
+      "petPort": 7799,
+      "voiceStatus": "../instances/cirno/yukkuri/status.json"
+    },
+    {
+      "aliases": [
+        "露米亚",
+        "露米婭",
+        "露米",
+        "Rumia",
+        "ルーミア",
+        "小暗"
+      ],
+      "name": "露米娅",
+      "petPort": 7800,
+      "id": "rumia",
+      "voiceStatus": "../instances/rumia/yukkuri/status.json"
+    }
+  ]
+}

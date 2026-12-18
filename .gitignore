@@ -1,0 +1,7 @@
+**/secret.json
+**/.env*
+**/*.log
+**/*.pid
+**/node_modules/
+**/data/
+**/workspace/

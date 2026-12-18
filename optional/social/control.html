@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>桌宠互动</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.65 'Microsoft YaHei',sans-serif;background:#f5f3fa;color:#332a45;margin:0;padding:36px 20px}main{max-width:720px;margin:auto;background:white;padding:32px;border-radius:24px;box-shadow:0 12px 48px #39245d12}h1{font-size:26px;margin:0 0 8px}p{margin:8px 0;color:#756987}#peers{display:flex;gap:12px;margin:24px 0}.pet{flex:1;padding:16px;border-radius:14px;background:#f4f0fa}#notice{padding:14px;background:#f0ecff;border-radius:12px;margin:18px 0;min-height:54px}input[type=text]{width:100%;padding:12px;border:1px solid #d9d0e5;border-radius:10px;font:inherit}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}button{font:inherit;cursor:pointer;border:0;border-radius:10px;background:#7853ae;color:white;padding:10px 18px}button:hover{background:#614090}button.stop{background:#a74c6a}label{display:block;margin:12px 0}input[type=checkbox]{accent-color:#7853ae;width:17px;height:17px;vertical-align:middle;margin-right:8px}select{font:inherit;padding:4px;border:1px solid #d9d0e5;border-radius:6px}small{color:#80728e}#error{color:#ad3155;min-height:26px}button:disabled{opacity:.5;cursor:wait}
+</style>
+<main><h1>桌宠互动</h1>
+<div id="peers"></div><div id="notice" role="status">正在连接…</div>
+<label>参与互动 <select id="pair" aria-label="选择两位桌宠"></select></label>
+<input id="topic" type="text" maxlength="300" placeholder="想让她们聊什么？留空就自由聊天" aria-label="聊天话题">
+<div class="buttons"><button data-action="chat">聊几句</button><button data-action="greet">打招呼</button><button data-action="meet">靠近彼此</button><button data-action="chase">追逐玩耍</button><button data-action="snuggle">贴贴</button><button data-action="stop" class="stop">停止互动</button></div>
+<div id="error" role="alert"></div>
+<label><input id="enabled" type="checkbox">开启桌宠互动</label>
+<label><input id="reactToTouch" type="checkbox">摸摸其中一位，另一位也会回应</label>
+<label><input id="autoChat" type="checkbox">空闲时自动聊天（每 5 分钟最多一轮）</label>
+<label>每轮最多 <select id="maxTurns"><option value="2">2 句</option><option value="4">4 句</option><option value="6">6 句</option></select></label>
+<small>聊天沿用各自的人格、模型和语音，会使用已配置账号的模型额度。你开始聊天或拖动角色时，双人互动会让路。贴贴使用靠近和现有表情；拥抱、牵手需要额外的双人动画素材。两个角色需要在同一块屏幕。</small>
+</main><script>
+const token='__TOKEN__';let editing=false;
+async function api(route,body){const r=await fetch(route,{method:body?'POST':'GET',headers:{'x-social-token':token,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const v=await r.json();if(!r.ok)throw Error(v.error);return v;}
+const pairSelect=document.querySelector('#pair');
+function updatePairs(peers) {
+  const value=pairSelect.value;
+  const pairs=peers.flatMap((a,i)=>peers.slice(i+1).map(b=>new Option(a.name+' 和 '+b.name,JSON.stringify([a.id,b.id]))));
+  if (pairs.map(p=>p.text).join('|')===Array.from(pairSelect.options,p=>p.text).join('|')) return;
+  pairSelect.replaceChildren(...pairs);
+  if (pairs.some(p=>p.value===value)) pairSelect.value=value;
+}
+async function refresh(){try{const s=await api('/status');document.querySelector('#notice').textContent=s.notice;const wrap=document.querySelector('#peers');wrap.replaceChildren(...s.peers.map(p=>{const el=document.createElement('div');el.className='pet';el.textContent=p.name+' · '+(p.online?(p.busy?'忙碌中':p.state?.modelReady===false?'在线，待配置模型':'在线'):'等待连接');return el;}));updatePairs(s.peers);if(!editing){for(const k of ['enabled','reactToTouch','autoChat'])document.getElementById(k).checked=s.settings[k];document.getElementById('maxTurns').value=s.settings.maxTurns;}}catch(e){document.querySelector('#error').textContent='协调器未连接：'+e.message;}}
+for(const b of document.querySelectorAll('[data-action]'))b.onclick=async()=>{b.disabled=true;document.querySelector('#error').textContent='';try{await api('/command',{action:b.dataset.action,topic:document.querySelector('#topic').value,pair:pairSelect.value?JSON.parse(pairSelect.value):undefined});await refresh();}catch(e){document.querySelector('#error').textContent=e.message;}finally{b.disabled=false;}};
+for(const k of ['enabled','reactToTouch','autoChat','maxTurns'])document.getElementById(k).onchange=async e=>{editing=true;try{await api('/settings',{[k]:k==='maxTurns'?Number(e.target.value):e.target.checked});document.querySelector('#error').textContent='';}catch(e){document.querySelector('#error').textContent=e.message;}finally{editing=false;await refresh();}};
+refresh();setInterval(refresh,1500);
+</script></html>
